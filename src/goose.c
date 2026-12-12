@@ -170,7 +170,7 @@ Goose_create(char *goCbRef, MmsValue *dataSetValues)
     GooseReceiver_setInterfaceId(ctx.receiver, ethport);
 
     ctx.subscriber = GooseSubscriber_create(
-            "simpleIOGenericIO/LLN0$GO$gcbAnalogValues", NULL);
+            "hahaha", NULL);
 
     uint8_t dstMac[6] = {0x01, 0x0c, 0xcd, 0x01, 0x00, 0x01};
     GooseSubscriber_setDstMac(ctx.subscriber, dstMac);
