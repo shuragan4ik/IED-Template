@@ -154,7 +154,7 @@ gooseListener(GooseSubscriber subscriber, void *parameter)
 
 /* ------------------------------------------------------------------ */
 void *
-Goose_create(char *goCbRef, MmsValue *dataSetValues)
+Goose_create(char *Talanov/LLN0$GO$gcbTalanov, MmsValue *Talanov/LLN0$GO$gcbTalanov)
 {
     (void)goCbRef;
     (void)dataSetValues;

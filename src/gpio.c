@@ -8,6 +8,9 @@
 
 
 #define GPIO_CHIP_PATH      "/dev/gpiochip0"
+#define GPIO_LINES
+#define GPIOD_LINE_VALUE_ACTIVE
+#define GPIOD_LINE_VALUE_INACTIVE
 
 ///////////////////////ПРОВЕРКА РАБОТОСПОСОБНОСТИ///////////////////////////////
 // Параметры светодиода по условию примера.
@@ -102,13 +105,96 @@ int main(void) {
  struct gpiod_line_config *line_cfg = NULL; */
 ///////////////////////////////////////////////////////////////////////////////////
 /* Offset линий внутри чипа */
-static const unsigned GPIO_LINES[4] = {
+static const unsigned int GPIO_LINES[4] = {
     68,    //0 пин 
     110,   //1 пин 
     11,    //2 пин 
     12     //3 пин 
 };
+/*
+for (int i = 0; i < 4; i++) {
+    ctx->pins[i]    = false;
+    ctx->applied[i] = true;
+}
+enum gpiod_line_value values[4];
+for (int i = 0; i < 4; i++) {
+    ctx->pins[i]    = true;
+    for (int j=0; j<4;j++) {
+        values[j] = ctx->pins[j] ? GPIOD_LINE_VALUE_ACTIVE
+                                : GPIOD_LINE_VALUE_INACTIVE;
+}
+    if (gpiod_line_request_set_values(ctx->request, values) == 0 ) {
+        for (int i =0; i< 4; i++)
+        ctx->applied[i] = ctx->pins[i];
+    }
+    else {
+        printf("[GPIO] failed to set values\n");
+    }
+    printf("\n[GPIO] %d",i);
+    for (int i =0; i< 4; i++)  {
+        printf("Pin: %d =%i; ",i,ctx->pins[i]);
+    }
+    usleep(1000*1000);
+    ctx->pins[i] = false;
+}
+/////////////////////////////////////////////////////////////////////////////////////////
+static const char kChipPath[] = "/dev/gpiochip1";
+static const unsigned int kLineOffset = 11;
+static const unsigned int kPeriodMs = 500;  // полупериод мигания*/
 
+static volatile sig_atomic_t g_running = 1;
+
+static void on_signal(int sig) {
+  (void)sig;
+  g_running = 0;
+}
+
+int main(void) {
+  struct gpiod_chip *chip = NULL;
+  struct gpiod_line_settings *settings = NULL;
+  struct gpiod_line_config *line_cfg = NULL;
+  struct gpiod_request_config *req_cfg = NULL;
+  struct gpiod_line_request *request = NULL;
+  int status = EXIT_FAILURE;
+
+  // 1. Открываем чип (в SDK-версии libgpiod есть только gpiod_chip_open по пути).
+  chip = gpiod_chip_open(kChipPath);
+  if (!chip) {
+    fprintf(stderr, "Не удалось открыть %s: %s\n", kChipPath, strerror(errno));
+    goto cleanup;
+  }
+
+  // 2. Настраиваем линию 11 как выход с начальным уровнем «выключено».
+  settings = gpiod_line_settings_new();
+  if (!settings) {
+    fprintf(stderr, "gpiod_line_settings_new: %s\n", strerror(errno));
+    goto cleanup;
+  }
+  if (gpiod_line_settings_set_direction(settings, GPIOD_LINE_DIRECTION_OUTPUT) != 0) {
+    fprintf(stderr, "gpiod_line_settings_set_direction: %s\n", strerror(errno));
+    goto cleanup;
+  }
+  if (gpiod_line_settings_set_output_value(settings, GPIOD_LINE_VALUE_INACTIVE) != 0) {
+    fprintf(stderr, "gpiod_line_settings_set_output_value: %s\n", strerror(errno));
+    goto cleanup;
+  }
+
+  line_cfg = gpiod_line_config_new();
+  if (!line_cfg) {
+    fprintf(stderr, "gpiod_line_config_new: %s\n", strerror(errno));
+    goto cleanup;
+  }
+  if (gpiod_line_config_add_line_settings(line_cfg, &kLineOffset, 1, settings) != 0) {
+    fprintf(stderr, "gpiod_line_config_add_line_settings: %s\n", strerror(errno));
+    goto cleanup;
+  }
+
+  req_cfg = gpiod_request_config_new();
+  if (!req_cfg) {
+    fprintf(stderr, "gpiod_request_config_new: %s\n", strerror(errno));
+    goto cleanup;
+  }
+  */
 #define CONSUMER_NAME       "ied-subscriber"
 
 
@@ -185,7 +271,7 @@ gpio_init(void)
     gpiod_line_config_free(line_cfg);
 
     if (!ctx->request) {
-        fprintf(stderr, "[GPIO] gpiod_chip_request_lines failed\n");
+        fprintf(stderr, "[GPIO] gpiod_chip_request_lines failed\n");///////////////////////////////////////////////////////////////////////////
         goto fail;
     }
 

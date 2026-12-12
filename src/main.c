@@ -37,7 +37,7 @@ main(int argc, char **argv)
 
     gpio_ctx *gpio = gpio_init();
     if (!gpio) {
-        fprintf(stderr, "[MAIN] GPIO init failed — continuing in dry-run mode (no LEDs)\n");
+        fprintf(stderr, "[MAIN] GPIO init failed — continuing in dry-run mode (no LEDs)\n");///////////////////////////////////////////////////////////////////
         /* можно завершиться: return 1; */
     }
 
